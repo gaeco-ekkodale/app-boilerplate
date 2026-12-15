@@ -1,0 +1,7 @@
+# The image of the pipelines: the server published by the Nuke build (out/Api), build context the repository root.
+FROM mcr.microsoft.com/dotnet/aspnet:10.0
+WORKDIR /app
+ENV ASPNETCORE_URLS=http://+:80
+EXPOSE 80
+COPY out/Api .
+ENTRYPOINT ["dotnet", "Gaeco.Boilerplate.Api.dll"]

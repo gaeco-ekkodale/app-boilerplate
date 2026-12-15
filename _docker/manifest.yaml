@@ -1,0 +1,29 @@
+# Copyright (c) 2025 Ekkodale GmbH. All rights reserved.
+#
+# This file is part of the gaeco platform system.
+#
+# Use of this file is governed by the terms of the license
+# in LICENSE.md at the root of this repository.
+# Unauthorized copying, modification, distribution, or use of this file,
+# via any medium, is strictly prohibited except as expressly permitted
+# under that license.
+
+packageId: app-boilerplate
+version: 1.0.0
+name: Boilerplate
+description: "A template for gaeco apps: a server that reads and writes graph data, an App and a Viewer in the shell, and its model under gaeco/."
+dockerComposeFile: "docker-compose.yml"
+envSchemaFile: ".env.schema.yaml"
+iconFile: "icon.svg"
+readmeFile: "README.md"
+repositoryUrl: "https://github.com/gaeco-ekkodale/app-boilerplate"
+isPrivate: true
+packageFiles:
+  - name: gaeco/boilerplate.ttl
+    description: "Ontology of the app: the class Note."
+  - name: gaeco/boilerplate.guideline
+    description: "Guideline of the app: the classification Note with title and text."
+tags:
+  - gaeco
+  - boilerplate
+  - plugin

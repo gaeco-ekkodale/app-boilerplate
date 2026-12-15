@@ -1,0 +1,179 @@
+{
+  "$id": "1",
+  "SchemaVersion": "3.0",
+  "ComplexData": {
+    "$id": "2",
+    "Items": {
+      "$id": "3",
+      "$values": []
+    },
+    "Name": "",
+    "Description": null,
+    "Identifier": "9e2402a3-ef42-4f46-a290-0824a8d98e31",
+    "Definition": null,
+    "Status": 0,
+    "Version": "",
+    "ID": "78dfd012-5c72-4160-b65a-d509285baafa"
+  },
+  "Domain": {
+    "$id": "4",
+    "Classifications": {
+      "$id": "5",
+      "$values": [
+        {
+          "$id": "6",
+          "Parent": null,
+          "Children": {
+            "$id": "7",
+            "$values": []
+          },
+          "ClassificationProperties": {
+            "$id": "8",
+            "$values": [
+              {
+                "$id": "9",
+                "IsReadonly": false,
+                "IsRequired": false,
+                "DefaultValue": null,
+                "PropertyAssignment": {
+                  "$id": "10",
+                  "$type": "Guideline.Model.Model.PropertySimpleAssignment, Guideline.Model",
+                  "Max": null,
+                  "MaxIsInclusive": false,
+                  "Min": null,
+                  "MinIsInclusive": false,
+                  "Property": {
+                    "$id": "11",
+                    "$type": "Guideline.Model.Model.PropertySimple, Guideline.Model",
+                    "Max": null,
+                    "MaxIsInclusive": false,
+                    "Min": null,
+                    "MinIsInclusive": false,
+                    "StorageType": 4,
+                    "UnitType": null,
+                    "UnitAbbreviation": null,
+                    "Code": "title",
+                    "Name": "Title",
+                    "Description": "The title of the note.",
+                    "Identifier": "https://example.org/gaeco/boilerplate#title",
+                    "Definition": "The title of the note.",
+                    "Status": 0,
+                    "Version": "",
+                    "ID": "https://example.org/gaeco/boilerplate#title"
+                  },
+                  "ID": "6322e47f-7cfb-4b85-8314-6eea449596e8"
+                },
+                "PropertySet": {
+                  "$id": "12",
+                  "Definition": null,
+                  "Description": null,
+                  "Identifier": "f64a40bc-6654-498f-b033-86d9f6f36f04",
+                  "Name": "Note",
+                  "Status": 0,
+                  "Version": "",
+                  "ID": "f64a40bc-6654-498f-b033-86d9f6f36f04"
+                },
+                "SortNumber": 0,
+                "Reference": null,
+                "Definition": null,
+                "Description": "The title of the note.",
+                "Identifier": "https://example.org/gaeco/boilerplate#title",
+                "Name": "Title",
+                "Status": 0,
+                "Version": "",
+                "ID": "https://example.org/gaeco/boilerplate#title"
+              },
+              {
+                "$id": "13",
+                "IsReadonly": false,
+                "IsRequired": false,
+                "DefaultValue": null,
+                "PropertyAssignment": {
+                  "$id": "14",
+                  "$type": "Guideline.Model.Model.PropertySimpleAssignment, Guideline.Model",
+                  "Max": null,
+                  "MaxIsInclusive": false,
+                  "Min": null,
+                  "MinIsInclusive": false,
+                  "Property": {
+                    "$id": "15",
+                    "$type": "Guideline.Model.Model.PropertySimple, Guideline.Model",
+                    "Max": null,
+                    "MaxIsInclusive": false,
+                    "Min": null,
+                    "MinIsInclusive": false,
+                    "StorageType": 4,
+                    "UnitType": null,
+                    "UnitAbbreviation": null,
+                    "Code": "text",
+                    "Name": "Text",
+                    "Description": "The text of the note.",
+                    "Identifier": "https://example.org/gaeco/boilerplate#text",
+                    "Definition": "The text of the note.",
+                    "Status": 0,
+                    "Version": "",
+                    "ID": "https://example.org/gaeco/boilerplate#text"
+                  },
+                  "ID": "9c6611da-40bb-4e52-b758-df6b3dcb5d6e"
+                },
+                "PropertySet": {
+                  "$ref": "12"
+                },
+                "SortNumber": 1,
+                "Reference": null,
+                "Definition": null,
+                "Description": "The text of the note.",
+                "Identifier": "https://example.org/gaeco/boilerplate#text",
+                "Name": "Text",
+                "Status": 0,
+                "Version": "",
+                "ID": "https://example.org/gaeco/boilerplate#text"
+              }
+            ]
+          },
+          "Code": "Note",
+          "Definition": "A note on the graph, written by the Boilerplate app.",
+          "Description": "A note with a title and a text.",
+          "Identifier": "https://example.org/gaeco/boilerplate#Note",
+          "Name": "Note",
+          "Status": 0,
+          "Version": "1.0",
+          "ID": "https://example.org/gaeco/boilerplate#Note"
+        }
+      ]
+    },
+    "Properties": {
+      "$id": "16",
+      "$values": [
+        {
+          "$ref": "11"
+        },
+        {
+          "$ref": "15"
+        }
+      ]
+    },
+    "PropertySets": {
+      "$id": "17",
+      "$values": [
+        {
+          "$ref": "12"
+        }
+      ]
+    },
+    "Definition": null,
+    "Description": null,
+    "Identifier": "88ef5f72-3cca-4dd9-9060-848b6ef5872c",
+    "Name": "Boilerplate",
+    "Status": 0,
+    "Version": "1.0",
+    "ID": "88ef5f72-3cca-4dd9-9060-848b6ef5872c"
+  },
+  "Definition": null,
+  "Description": "The model of the Boilerplate app: notes.",
+  "Identifier": "ac3d0b78-1f47-4c5e-9f12-1d0b60c7be17",
+  "Name": "Boilerplate",
+  "Status": 0,
+  "Version": "1.0",
+  "ID": "3d15068b-6f90-452d-aeb0-c29ca7c72b77"
+}

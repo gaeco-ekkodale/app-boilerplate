@@ -1,0 +1,40 @@
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix boilerplate: <https://example.org/gaeco/boilerplate#> .
+
+# The ontology of the Boilerplate app: what a note is and how it relates to other nodes. The values of
+# a note are guideline properties (boilerplate.guideline); the class IRI is the classification
+# identifier there.
+
+<https://example.org/gaeco/boilerplate>
+    a owl:Ontology ;
+    rdfs:label "Boilerplate" ;
+    rdfs:comment "Notes on the graph, written by the Boilerplate app." ;
+    dcterms:publisher "Your organisation" .
+
+### Class
+boilerplate:Note a rdfs:Class, owl:Class ;
+    rdfs:label "Note" ;
+    rdfs:comment "A note with a title and a text." .
+
+### Datatype properties (documentation only)
+# rdfs:range is left out on purpose: a property with an IRI domain and range counts as a relation.
+
+boilerplate:title a owl:DatatypeProperty ;
+    rdfs:label "title" ;
+    rdfs:comment "The title of the note." ;
+    rdfs:domain boilerplate:Note .
+
+boilerplate:text a owl:DatatypeProperty ;
+    rdfs:label "text" ;
+    rdfs:comment "The text of the note." ;
+    rdfs:domain boilerplate:Note .
+
+### Object property
+# A relation between two nodes: its domain and range are the classes it may connect.
+boilerplate:follows a owl:ObjectProperty ;
+    rdfs:label "follows" ;
+    rdfs:comment "A note that continues another note." ;
+    rdfs:domain boilerplate:Note ;
+    rdfs:range boilerplate:Note .

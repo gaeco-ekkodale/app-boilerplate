@@ -1,0 +1,121 @@
+# Copyright (c) 2025 Ekkodale GmbH. All rights reserved.
+#
+# This file is part of the gaeco platform system.
+#
+# Use of this file is governed by the terms of the license
+# in LICENSE.md at the root of this repository.
+# Unauthorized copying, modification, distribution, or use of this file,
+# via any medium, is strictly prohibited except as expressly permitted
+# under that license.
+
+# The package's compose file: what the AppOrchestrator deploys. Local deltas (ports, http, builds)
+# are in docker-compose.override.yml, which `docker compose` merges by itself.
+#
+# One app, one identity: every service carries app.client "app-boilerplate", so they share the
+# Keycloak client app-boilerplate. The PlatformConfig Server creates it from the labels, with its
+# roles, Kafka rights and inbox.
+
+services:
+  boilerplate-postgres:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${BOILERPLATE_POSTGRES_USER}
+      POSTGRES_PASSWORD: ${BOILERPLATE_POSTGRES_PASSWORD}
+      POSTGRES_DB: ${BOILERPLATE_POSTGRES_DATABASE}
+    volumes:
+      # Long form, so that `docker compose config --no-path-resolution` keeps the source as written.
+      - type: bind
+        source: ${VOLUME_BASE_PATH}/boilerplate/postgres/
+        target: /var/lib/postgresql
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD", "pg_isready", "-q", "-h", "127.0.0.1", "-d", "${BOILERPLATE_POSTGRES_DATABASE}", "-U", "${BOILERPLATE_POSTGRES_USER}"]
+      interval: 5m
+      timeout: 5s
+      retries: 3
+      start_period: 5m
+      start_interval: 2s
+
+  boilerplate-server:
+    image: ${IMAGE_BASE_PATH}/boilerplate-server:${BOILERPLATE_SERVER_TAG}
+    restart: unless-stopped
+    environment:
+      ConnectionStrings__App: Host=boilerplate-postgres;Database=${BOILERPLATE_POSTGRES_DATABASE};Username=${BOILERPLATE_POSTGRES_USER};Password=${BOILERPLATE_POSTGRES_PASSWORD}
+      # The client app-boilerplate: the Kafka login and the audience of the user tokens. The secret is a
+      # generated field of the env schema; the label app.client.secret sets it on the client.
+      KEYCLOAK_CLIENT_ID: app-boilerplate
+      KEYCLOAK_CLIENT_SECRET: ${KEYCLOAK_CLIENT_SECRET}
+      Kafka__Address: ${KAFKA_ADDRESS}
+      Kafka__TokenEndpoint: ${KEYCLOAK_URL}/realms/${KEYCLOAK_REALM}/protocol/openid-connect/token
+      Keycloak__Authority: https://${KEYCLOAK_SERVER_HOSTNAME}/realms/${KEYCLOAK_REALM}
+    networks:
+      - internal
+      - gaeco-network
+      - traefik-proxy
+    depends_on:
+      boilerplate-postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/localhost/80 && echo -e 'GET /health HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && cat <&3 | grep -q '200 OK'"]
+      interval: 5m
+      timeout: 5s
+      retries: 3
+      start_period: 5m
+      start_interval: 2s
+    labels:
+      - "app.client=app-boilerplate"
+      - "app.client.secret=${KEYCLOAK_CLIENT_SECRET}"
+      - "app.client.kafka=true"
+      # Writes graph data: the inbox ekkodale.gaeco.graph.inbox.app-boilerplate.
+      - "app.client.inbox=true"
+      - "app.client.role.editor=May write notes"
+      # List form, so that ${STACK_NAME} in the names is replaced as well.
+      - "traefik.enable=true"
+      - "traefik.docker.network=${TRAEFIK_NETWORK}"
+      - "traefik.http.routers.${STACK_NAME}-server.rule=Host(`${BOILERPLATE_SERVER_HOSTNAME}`)"
+      - "traefik.http.routers.${STACK_NAME}-server.entrypoints=https"
+      - "traefik.http.routers.${STACK_NAME}-server.tls.certresolver=letsencrypt"
+      - "traefik.http.services.${STACK_NAME}-server.loadbalancer.server.port=80"
+
+  # The App in the shell's menu.
+  boilerplate-client:
+    image: ${IMAGE_BASE_PATH}/boilerplate-client:${BOILERPLATE_CLIENT_TAG}
+    restart: unless-stopped
+    environment:
+      VITE_API_URL: https://${BOILERPLATE_SERVER_HOSTNAME}
+    networks:
+      - gaeco-network
+    labels:
+      app.client: "app-boilerplate"
+      app.mfe.displayName: "Boilerplate"
+      app.mfe.description: "Notes, as an example of a gaeco app"
+      app.mfe.iconPath: "/boilerplate.svg"
+      app.mfe.route: "${MOUNT_ROUTE}"
+      app.mfe.entrypointPath: "/assets/remoteEntry.js"
+      app.mfe.exposedModule: "App"
+
+  # The Viewer in the viewer bar, from the same image: shown for a selected note.
+  boilerplate-viewer:
+    image: ${IMAGE_BASE_PATH}/boilerplate-client:${BOILERPLATE_CLIENT_TAG}
+    restart: unless-stopped
+    environment:
+      VITE_API_URL: https://${BOILERPLATE_SERVER_HOSTNAME}
+    networks:
+      - gaeco-network
+    labels:
+      app.client: "app-boilerplate"
+      app.mfe.entrypointPath: "/assets/remoteEntry.js"
+      app.mfe.exposedModule: "Viewer"
+      app.mfe.viewer.title: "Note"
+      app.mfe.viewer.classifications: "https://example.org/gaeco/boilerplate#Note"
+
+networks:
+  internal:
+  gaeco-network:
+    name: ${ENVIRONMENT_NETWORK}
+    external: true
+  traefik-proxy:
+    name: ${TRAEFIK_NETWORK}
+    external: true

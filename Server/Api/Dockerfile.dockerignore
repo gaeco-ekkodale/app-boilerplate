@@ -1,0 +1,11 @@
+# The build context is the repository root (Directory.Build.props lives there); only Server/ is needed.
+**/bin/
+**/obj/
+**/node_modules/
+Client/
+_docker/
+_pipeline/
+build/
+docs/
+out/
+output/
