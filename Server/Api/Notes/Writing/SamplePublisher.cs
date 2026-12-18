@@ -44,7 +44,7 @@ public sealed class SamplePublisher(
     private static readonly TimeSpan FirstRetry = TimeSpan.FromSeconds(5);
     private static readonly TimeSpan LastRetry = TimeSpan.FromMinutes(5);
 
-    private IReadOnlyCollection<Guid> _assigned = [];
+    private AssignedState _seen = new(false, []);
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -85,12 +85,15 @@ public sealed class SamplePublisher(
         }
     }
 
-    /// <summary>The graph reports every progress; only a change of the assigned use cases matters here.</summary>
+    /// <summary>
+    /// The graph reports every progress; only the assigned use cases matter here: once they are listed,
+    /// and whenever the set changes after that.
+    /// </summary>
     private void OnGraphChanged(object? sender, EventArgs e)
     {
-        var current = graph.Assigned.UseCases;
-        var previous = Interlocked.Exchange(ref _assigned, current);
-        if (graph.Assigned.Listed && (current.Count != previous.Count || current.Except(previous).Any()))
+        var current = graph.Assigned;
+        var previous = Interlocked.Exchange(ref _seen, current);
+        if (current.Listed && (!previous.Listed || current.UseCases.Count != previous.UseCases.Count || current.UseCases.Except(previous.UseCases).Any()))
             signal.Wake();
     }
 
@@ -123,14 +126,14 @@ public sealed class SamplePublisher(
             if (!assigned.Contains(request.UseCaseId))
                 continue;
             var writable = await WritableAsync(access, request.UseCaseId, ct);
-            // Pending until the use case may write notes.
-            if (writable.Count == 0)
+            // Pending until the use case may write the text of notes.
+            if (!writable.Contains(Model.Text))
                 continue;
             var properties = Join(writable);
             if (request.SentAt is not null && request.SentProperties == properties)
                 continue;
 
-            request.BatchId = await writer.SendSnapshotAsync(request.UseCaseId, Samples.Source, Samples.Snapshot(request.UseCaseId, writable), ct);
+            request.BatchId = await writer.SendSnapshotAsync(request.UseCaseId, Samples.Source, Samples.Snapshot(request.UseCaseId, writable, request.RequestedAt, request.NodeId), ct);
             (request.SentProperties, request.SentAt) = (properties, DateTimeOffset.UtcNow);
             await db.SaveChangesAsync(ct);
             logger.LogInformation("Sent the samples to use case {UseCase} with {Properties}.", request.UseCaseId, properties);

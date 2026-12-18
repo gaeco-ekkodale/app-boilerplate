@@ -25,6 +25,7 @@ public sealed partial class AppDb(DbContextOptions<AppDb> options) : DbContext(o
         OnModelCreatingOwnReading(modelBuilder);
         OnModelCreatingRights(modelBuilder);
         OnModelCreatingNotes(modelBuilder);
+        OnModelCreatingSamples(modelBuilder);
     }
 
     /// <summary>Reading/Projections: the tables of the projection packages.</summary>
@@ -36,8 +37,11 @@ public sealed partial class AppDb(DbContextOptions<AppDb> options) : DbContext(o
     /// <summary>Rights: the tables of the access projection.</summary>
     partial void OnModelCreatingRights(ModelBuilder modelBuilder);
 
-    /// <summary>Notes: the app's own tables.</summary>
+    /// <summary>Notes: the replies, the app's own data.</summary>
     partial void OnModelCreatingNotes(ModelBuilder modelBuilder);
+
+    /// <summary>Notes/Writing: the requests for samples.</summary>
+    partial void OnModelCreatingSamples(ModelBuilder modelBuilder);
 }
 
 /// <summary>For <c>dotnet ef migrations add</c>, which needs no running app and no login.</summary>

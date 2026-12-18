@@ -128,12 +128,104 @@
                 "Status": 0,
                 "Version": "",
                 "ID": "https://example.org/gaeco/boilerplate#text"
+              },
+              {
+                "$id": "18",
+                "IsReadonly": false,
+                "IsRequired": false,
+                "DefaultValue": null,
+                "PropertyAssignment": {
+                  "$id": "19",
+                  "$type": "Guideline.Model.Model.PropertySimpleAssignment, Guideline.Model",
+                  "Max": null,
+                  "MaxIsInclusive": false,
+                  "Min": null,
+                  "MinIsInclusive": false,
+                  "Property": {
+                    "$id": "20",
+                    "$type": "Guideline.Model.Model.PropertySimple, Guideline.Model",
+                    "Max": null,
+                    "MaxIsInclusive": false,
+                    "Min": null,
+                    "MinIsInclusive": false,
+                    "StorageType": 4,
+                    "UnitType": null,
+                    "UnitAbbreviation": null,
+                    "Code": "author",
+                    "Name": "Author",
+                    "Description": "The name of the user who wrote the note.",
+                    "Identifier": "https://example.org/gaeco/boilerplate#author",
+                    "Definition": "The name of the user who wrote the note.",
+                    "Status": 0,
+                    "Version": "",
+                    "ID": "https://example.org/gaeco/boilerplate#author"
+                  },
+                  "ID": "06156ba8-c3a7-42b9-b098-bc122b7ed876"
+                },
+                "PropertySet": {
+                  "$ref": "12"
+                },
+                "SortNumber": 2,
+                "Reference": null,
+                "Definition": null,
+                "Description": "The name of the user who wrote the note.",
+                "Identifier": "https://example.org/gaeco/boilerplate#author",
+                "Name": "Author",
+                "Status": 0,
+                "Version": "",
+                "ID": "https://example.org/gaeco/boilerplate#author"
+              },
+              {
+                "$id": "21",
+                "IsReadonly": false,
+                "IsRequired": false,
+                "DefaultValue": null,
+                "PropertyAssignment": {
+                  "$id": "22",
+                  "$type": "Guideline.Model.Model.PropertySimpleAssignment, Guideline.Model",
+                  "Max": null,
+                  "MaxIsInclusive": false,
+                  "Min": null,
+                  "MinIsInclusive": false,
+                  "Property": {
+                    "$id": "23",
+                    "$type": "Guideline.Model.Model.PropertySimple, Guideline.Model",
+                    "Max": null,
+                    "MaxIsInclusive": false,
+                    "Min": null,
+                    "MinIsInclusive": false,
+                    "StorageType": 4,
+                    "UnitType": null,
+                    "UnitAbbreviation": null,
+                    "Code": "created",
+                    "Name": "Created",
+                    "Description": "When the note was written, ISO 8601 in UTC.",
+                    "Identifier": "https://example.org/gaeco/boilerplate#created",
+                    "Definition": "When the note was written, ISO 8601 in UTC.",
+                    "Status": 0,
+                    "Version": "",
+                    "ID": "https://example.org/gaeco/boilerplate#created"
+                  },
+                  "ID": "aa0f69fb-ddda-461f-b715-3c2220b4c6f4"
+                },
+                "PropertySet": {
+                  "$ref": "12"
+                },
+                "SortNumber": 3,
+                "Reference": null,
+                "Definition": null,
+                "Description": "When the note was written, ISO 8601 in UTC.",
+                "Identifier": "https://example.org/gaeco/boilerplate#created",
+                "Name": "Created",
+                "Status": 0,
+                "Version": "",
+                "ID": "https://example.org/gaeco/boilerplate#created"
               }
             ]
           },
           "Code": "Note",
-          "Definition": "A note on the graph, written by the Boilerplate app.",
-          "Description": "A note with a title and a text.",
+          "Definition": "A note on any node of the graph, written by the Boilerplate app.",
+          "Description": "A note on a node; its replies are kept by the app.",
           "Identifier": "https://example.org/gaeco/boilerplate#Note",
           "Name": "Note",
           "Status": 0,
@@ -150,6 +242,12 @@
         },
         {
           "$ref": "15"
+        },
+        {
+          "$ref": "20"
+        },
+        {
+          "$ref": "23"
         }
       ]
     },
@@ -170,7 +268,7 @@
     "ID": "88ef5f72-3cca-4dd9-9060-848b6ef5872c"
   },
   "Definition": null,
-  "Description": "The model of the Boilerplate app: notes.",
+  "Description": "The model of the Boilerplate app: notes on the graph.",
   "Identifier": "ac3d0b78-1f47-4c5e-9f12-1d0b60c7be17",
   "Name": "Boilerplate",
   "Status": 0,

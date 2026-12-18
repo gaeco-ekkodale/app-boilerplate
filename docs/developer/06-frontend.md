@@ -41,7 +41,7 @@ boilerplate-client:            # the App
   labels:
     app.client: "app-boilerplate"
     app.mfe.displayName: "Boilerplate"
-    app.mfe.description: "Notes, as an example of a gaeco app"
+    app.mfe.description: "Notes and threads on any node of the graph, as an example of a gaeco app"
     app.mfe.iconPath: "/boilerplate.svg"
     app.mfe.route: "${MOUNT_ROUTE}"
     app.mfe.entrypointPath: "/assets/remoteEntry.js"
@@ -52,8 +52,9 @@ boilerplate-viewer:            # the Viewer, same image
     app.client: "app-boilerplate"
     app.mfe.entrypointPath: "/assets/remoteEntry.js"
     app.mfe.exposedModule: "Viewer"
-    app.mfe.viewer.title: "Note"
-    app.mfe.viewer.classifications: "https://example.org/gaeco/boilerplate#Note"
+    app.mfe.viewer.title: "Notes"
+    app.mfe.viewer.classifications: "*"                      # every classification
+    app.mfe.viewer.indicator: "incoming:https://example.org/gaeco/boilerplate#isAbout"
 ```
 
 - The plugin ids are `app-boilerplate/App` and `app-boilerplate/Viewer`; both get tokens of the same
@@ -78,10 +79,11 @@ boilerplate-viewer:            # the Viewer, same image
 
 - Read them defensively: `selection ?? null`, `select?.(…)`, `viewers ?? []`, so the plugin also runs
   standalone and in a PluginHost without a viewer bar.
-- The App calls `select(…, { showViewers: true })` when the user opens a note (`NotesPage.tsx`) and
-  follows `selection` when a viewer or a link changes it.
-- The Viewer shows `selection.nodeId` and calls `select` for a node the user clicks in it (a link in
-  `NoteViewer.tsx`); the App follows. Pass the `classification` whenever you know it: it decides which
+- The App calls `select(…, { showViewers: true, viewer })` when the user clicks the node of a thread
+  (`NotesPage.tsx`); `viewer` is its own Viewer, found in `viewers` by its indicator. It opens a note
+  that another plugin selects.
+- The Viewer shows `selection.nodeId`, of any classification, and calls `select` for a node the user
+  clicks in it (the node of a thread in `ThreadView.tsx`); the App follows. Pass the `classification` whenever you know it: it decides which
   viewers fit.
 - A viewer is plain: no header with the app name; it fills its tab.
 
@@ -135,9 +137,9 @@ routes:
 - `notify({ severity, title, detail?, id?, action? })` from `features/progress/progressBoard` shows a
   notice in the plugin's snackbar; success and info close after 4 s, a warning after 8 s, an error
   stays until closed. It needs no hook, so it works in mutation callbacks.
-- Every exposed module mounts a snackbar at its root: `ConsumptionProgressSnackbar` in the App (with
-  the server's progress), `<ProgressSnackbar />` in the Viewer. Their boxes stack with the host's and
-  other plugins'.
+- Every exposed module mounts `ConsumptionProgressSnackbar` at its root: the App and the Viewer both
+  write, and it reads their data again once the server has read the change back. Their boxes stack
+  with the host's and other plugins'. Without a server, a module mounts `<ProgressSnackbar />`.
 - `features/ConsumptionProgress/` follows the server's hub `/hubs/progress` (WebSockets, no token):
   a line per stream while the server reads (use cases, notes, access rights) and, once a stream is
   through, a refetch of the queries that show it (`SOURCES`). That is how a written note appears
@@ -155,7 +157,7 @@ routes:
 - Link to other apps instead of copying their UI or asking their servers: select a node (`select`)
   and let the viewers and the user's apps show it.
 - Show and enable only what the user's groups may read and write: the server answers
-  `GET /notes/rights`, the dialog makes the other fields read-only, and the server leaves them out of
+  `GET /notes/rights`, the editor makes the other fields read-only, and the server leaves them out of
   what it sends (`skipped`).
 
 ## Runtime configuration

@@ -27,6 +27,9 @@ public sealed record GraphNode(
 /// <param name="Other">The node at the other end.</param>
 public sealed record GraphLink(string Predicate, bool Outgoing, GraphNode Other);
 
+/// <summary>A relation of one predicate whose both ends are active, with the node at its object end.</summary>
+public sealed record GraphRelation(string Subject, GraphNode Object);
+
 /// <summary>A batch the router applied, from its <c>BatchApplied</c>.</summary>
 public sealed record AppliedBatch(int Nodes, int Relations, int Conflicts);
 
@@ -59,6 +62,9 @@ public interface IGraphReader
     /// <summary>The active nodes of a classification, the last changed first.</summary>
     Task<IReadOnlyList<GraphNode>> NodesAsync(Guid useCaseId, string classification, int take, CancellationToken ct);
 
+    /// <summary>The active nodes of every other classification, the longest unchanged first.</summary>
+    Task<IReadOnlyList<GraphNode>> NodesExceptAsync(Guid useCaseId, string classification, int take, CancellationToken ct);
+
     /// <summary>The node if it is active in the use case.</summary>
     Task<GraphNode?> NodeAsync(Guid useCaseId, string nodeId, CancellationToken ct);
 
@@ -67,6 +73,12 @@ public interface IGraphReader
     /// user in another app, an importer.
     /// </summary>
     Task<IReadOnlyList<GraphLink>> LinksAsync(Guid useCaseId, string nodeId, int take, CancellationToken ct);
+
+    /// <summary>The active nodes that point at the node by the predicate, whoever asserts the relation.</summary>
+    Task<IReadOnlyList<GraphNode>> SubjectsAsync(Guid useCaseId, string predicate, string objectId, int take, CancellationToken ct);
+
+    /// <summary>The relations of one predicate in the use case whose ends are both active, whoever asserts them.</summary>
+    Task<IReadOnlyList<GraphRelation>> RelationsAsync(Guid useCaseId, string predicate, int take, CancellationToken ct);
 
     /// <summary>A batch once the router applied it in the use case; null until then, and for a rejected one.</summary>
     Task<AppliedBatch?> BatchAsync(Guid useCaseId, string batchId, CancellationToken ct);

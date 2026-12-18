@@ -18,11 +18,11 @@ import { baseTheme } from './styles/muiThemes'
 import './index.css'
 
 /** The exposed module `App`: the app's page in the shell's menu (label app.mfe.exposedModule). */
-const App = ({ selection, select }: PluginProps) => (
+const App = ({ selection, select, viewers }: PluginProps) => (
 	<ThemeProvider theme={baseTheme}>
 		<QueryClientProvider client={queryClient}>
 			<ConsumptionProgressSnackbar />
-			<NotesPage selection={selection ?? null} select={select} />
+			<NotesPage selection={selection ?? null} select={select} viewers={viewers} />
 		</QueryClientProvider>
 	</ThemeProvider>
 )

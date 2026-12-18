@@ -11,8 +11,8 @@
 import { ThemeProvider } from '@mui/material/styles'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { queryClient } from './api/client'
+import ConsumptionProgressSnackbar from './features/ConsumptionProgress/ConsumptionProgressSnackbar'
 import NoteViewer from './features/notes/NoteViewer'
-import ProgressSnackbar from './features/progress/ProgressSnackbar'
 import type { ViewerProps } from './plugin/props'
 import { baseTheme } from './styles/muiThemes'
 import './index.css'
@@ -21,8 +21,8 @@ import './index.css'
 const Viewer = ({ selection, select }: ViewerProps) => (
 	<ThemeProvider theme={baseTheme}>
 		<QueryClientProvider client={queryClient}>
-			{/* Shows the notices (notify) when the viewer runs without the App. */}
-			<ProgressSnackbar />
+			{/* The viewer writes notes too: it follows the server's progress and refetches, also without the App. */}
+			<ConsumptionProgressSnackbar />
 			<NoteViewer selection={selection ?? null} select={select} />
 		</QueryClientProvider>
 	</ThemeProvider>

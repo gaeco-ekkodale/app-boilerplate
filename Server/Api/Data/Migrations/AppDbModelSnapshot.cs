@@ -22,6 +22,206 @@ namespace Gaeco.Boilerplate.Api.Data.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Gaeco.Access.Projection.Entities.AccessCheckpoint", b =>
+                {
+                    b.Property<string>("Topic")
+                        .HasColumnType("text")
+                        .HasColumnName("topic")
+                        .UseCollation("C");
+
+                    b.Property<int>("Partition")
+                        .HasColumnType("integer")
+                        .HasColumnName("partition");
+
+                    b.Property<string>("ConsumerGroup")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("consumer_group");
+
+                    b.Property<long>("Generation")
+                        .HasColumnType("bigint")
+                        .HasColumnName("generation");
+
+                    b.Property<long>("NextOffset")
+                        .HasColumnType("bigint")
+                        .HasColumnName("next_offset");
+
+                    b.Property<bool>("Rebuilding")
+                        .HasColumnType("boolean")
+                        .HasColumnName("rebuilding");
+
+                    b.Property<string>("TopicId")
+                        .HasColumnType("text")
+                        .HasColumnName("topic_id");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Topic", "Partition");
+
+                    b.ToTable("access_checkpoint", (string)null);
+                });
+
+            modelBuilder.Entity("Gaeco.Access.Projection.Entities.ClassificationRightsRebuildEntry", b =>
+                {
+                    b.Property<Guid>("UseCaseId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("use_case_id");
+
+                    b.Property<Guid>("UserGroupId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_group_id");
+
+                    b.Property<string>("ClassificationIdentifier")
+                        .HasColumnType("text")
+                        .HasColumnName("classification_identifier")
+                        .UseCollation("C");
+
+                    b.Property<string>("ContentHash")
+                        .HasColumnType("text")
+                        .HasColumnName("content_hash");
+
+                    b.HasKey("UseCaseId", "UserGroupId", "ClassificationIdentifier");
+
+                    b.ToTable("access_classification_rights_rebuild", (string)null);
+                });
+
+            modelBuilder.Entity("Gaeco.Access.Projection.Entities.ProjectedClassificationRights", b =>
+                {
+                    b.Property<Guid>("UseCaseId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("use_case_id");
+
+                    b.Property<Guid>("UserGroupId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_group_id");
+
+                    b.Property<string>("ClassificationIdentifier")
+                        .HasColumnType("text")
+                        .HasColumnName("classification_identifier")
+                        .UseCollation("C");
+
+                    b.Property<string>("ContentHash")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("content_hash");
+
+                    b.Property<long>("Generation")
+                        .HasColumnType("bigint")
+                        .HasColumnName("generation");
+
+                    b.Property<string>("Properties")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("properties");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("UseCaseId", "UserGroupId", "ClassificationIdentifier");
+
+                    b.HasIndex("ClassificationIdentifier");
+
+                    b.ToTable("access_classification_rights", (string)null);
+                });
+
+            modelBuilder.Entity("Gaeco.Access.Projection.Entities.ProjectedUserGroup", b =>
+                {
+                    b.Property<Guid>("UserGroupId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_group_id");
+
+                    b.Property<string>("ContentHash")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("content_hash");
+
+                    b.Property<long>("Generation")
+                        .HasColumnType("bigint")
+                        .HasColumnName("generation");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("name");
+
+                    b.Property<string>("Path")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("path")
+                        .UseCollation("C");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("UserGroupId");
+
+                    b.HasIndex("Path");
+
+                    b.ToTable("access_user_group", (string)null);
+                });
+
+            modelBuilder.Entity("Gaeco.Access.Projection.Entities.UserGroupRebuildEntry", b =>
+                {
+                    b.Property<Guid>("UserGroupId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_group_id");
+
+                    b.Property<string>("ContentHash")
+                        .HasColumnType("text")
+                        .HasColumnName("content_hash");
+
+                    b.HasKey("UserGroupId");
+
+                    b.ToTable("access_user_group_rebuild", (string)null);
+                });
+
+            modelBuilder.Entity("Gaeco.Boilerplate.Api.Notes.Reply", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Author")
+                        .HasColumnType("text")
+                        .HasColumnName("author");
+
+                    b.Property<string>("AuthorId")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("author_id");
+
+                    b.Property<DateTimeOffset>("Created")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created");
+
+                    b.Property<DateTimeOffset?>("Edited")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("edited");
+
+                    b.Property<string>("NoteId")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("note_id");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NoteId");
+
+                    b.ToTable("reply", (string)null);
+                });
+
             modelBuilder.Entity("Gaeco.Boilerplate.Api.Notes.Writing.SampleRequest", b =>
                 {
                     b.Property<Guid>("UseCaseId")
@@ -32,6 +232,11 @@ namespace Gaeco.Boilerplate.Api.Data.Migrations
                     b.Property<string>("BatchId")
                         .HasColumnType("text")
                         .HasColumnName("batch_id");
+
+                    b.Property<string>("NodeId")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("node_id");
 
                     b.Property<DateTimeOffset>("RequestedAt")
                         .HasColumnType("timestamp with time zone")
@@ -220,165 +425,6 @@ namespace Gaeco.Boilerplate.Api.Data.Migrations
                     b.HasKey("UseCaseId");
 
                     b.ToTable("own_use_case", (string)null);
-                });
-
-            modelBuilder.Entity("Gaeco.Access.Projection.Entities.AccessCheckpoint", b =>
-                {
-                    b.Property<string>("Topic")
-                        .HasColumnType("text")
-                        .HasColumnName("topic")
-                        .UseCollation("C");
-
-                    b.Property<int>("Partition")
-                        .HasColumnType("integer")
-                        .HasColumnName("partition");
-
-                    b.Property<string>("ConsumerGroup")
-                        .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("consumer_group");
-
-                    b.Property<long>("Generation")
-                        .HasColumnType("bigint")
-                        .HasColumnName("generation");
-
-                    b.Property<long>("NextOffset")
-                        .HasColumnType("bigint")
-                        .HasColumnName("next_offset");
-
-                    b.Property<bool>("Rebuilding")
-                        .HasColumnType("boolean")
-                        .HasColumnName("rebuilding");
-
-                    b.Property<string>("TopicId")
-                        .HasColumnType("text")
-                        .HasColumnName("topic_id");
-
-                    b.Property<DateTimeOffset>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("updated_at");
-
-                    b.HasKey("Topic", "Partition");
-
-                    b.ToTable("access_checkpoint", (string)null);
-                });
-
-            modelBuilder.Entity("Gaeco.Access.Projection.Entities.ClassificationRightsRebuildEntry", b =>
-                {
-                    b.Property<Guid>("UseCaseId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("use_case_id");
-
-                    b.Property<Guid>("UserGroupId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("user_group_id");
-
-                    b.Property<string>("ClassificationIdentifier")
-                        .HasColumnType("text")
-                        .HasColumnName("classification_identifier")
-                        .UseCollation("C");
-
-                    b.Property<string>("ContentHash")
-                        .HasColumnType("text")
-                        .HasColumnName("content_hash");
-
-                    b.HasKey("UseCaseId", "UserGroupId", "ClassificationIdentifier");
-
-                    b.ToTable("access_classification_rights_rebuild", (string)null);
-                });
-
-            modelBuilder.Entity("Gaeco.Access.Projection.Entities.ProjectedClassificationRights", b =>
-                {
-                    b.Property<Guid>("UseCaseId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("use_case_id");
-
-                    b.Property<Guid>("UserGroupId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("user_group_id");
-
-                    b.Property<string>("ClassificationIdentifier")
-                        .HasColumnType("text")
-                        .HasColumnName("classification_identifier")
-                        .UseCollation("C");
-
-                    b.Property<string>("ContentHash")
-                        .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("content_hash");
-
-                    b.Property<long>("Generation")
-                        .HasColumnType("bigint")
-                        .HasColumnName("generation");
-
-                    b.Property<string>("Properties")
-                        .IsRequired()
-                        .HasColumnType("jsonb")
-                        .HasColumnName("properties");
-
-                    b.Property<DateTimeOffset>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("updated_at");
-
-                    b.HasKey("UseCaseId", "UserGroupId", "ClassificationIdentifier");
-
-                    b.HasIndex("ClassificationIdentifier");
-
-                    b.ToTable("access_classification_rights", (string)null);
-                });
-
-            modelBuilder.Entity("Gaeco.Access.Projection.Entities.ProjectedUserGroup", b =>
-                {
-                    b.Property<Guid>("UserGroupId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
-                        .HasColumnName("user_group_id");
-
-                    b.Property<string>("ContentHash")
-                        .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("content_hash");
-
-                    b.Property<long>("Generation")
-                        .HasColumnType("bigint")
-                        .HasColumnName("generation");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("name");
-
-                    b.Property<string>("Path")
-                        .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("path")
-                        .UseCollation("C");
-
-                    b.Property<DateTimeOffset>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("updated_at");
-
-                    b.HasKey("UserGroupId");
-
-                    b.HasIndex("Path");
-
-                    b.ToTable("access_user_group", (string)null);
-                });
-
-            modelBuilder.Entity("Gaeco.Access.Projection.Entities.UserGroupRebuildEntry", b =>
-                {
-                    b.Property<Guid>("UserGroupId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
-                        .HasColumnName("user_group_id");
-
-                    b.Property<string>("ContentHash")
-                        .HasColumnType("text")
-                        .HasColumnName("content_hash");
-
-                    b.HasKey("UserGroupId");
-
-                    b.ToTable("access_user_group_rebuild", (string)null);
                 });
 
             modelBuilder.Entity("Gaeco.Graph.Projection.Entities.GraphCheckpoint", b =>

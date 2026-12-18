@@ -8,6 +8,9 @@
 // via any medium, is strictly prohibited except as expressly permitted
 // under that license.
 
-// The writing side of the notes UI. Without writing, delete this folder and the components of it that
-// NotesPage.tsx and NoteViewer.tsx render.
-export { NoteLinkActions, NoteRowActions, NoteToolbarActions, UnlinkButton } from './NoteActions'
+export { NoteComposer, ReplyBox } from './NoteComposer'
+export { DeleteNote } from './DeleteNote'
+export { NoteEditor } from './NoteEditor'
+export { NoteMenu } from './NoteMenu'
+export { ReplyEditor, ReplyMenu } from './ReplyMenu'
+export { SampleActions } from './SampleActions'

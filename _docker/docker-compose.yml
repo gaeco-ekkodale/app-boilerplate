@@ -90,13 +90,14 @@ services:
     labels:
       app.client: "app-boilerplate"
       app.mfe.displayName: "Boilerplate"
-      app.mfe.description: "Notes, as an example of a gaeco app"
+      app.mfe.description: "Notes and threads on any node of the graph, as an example of a gaeco app"
       app.mfe.iconPath: "/boilerplate.svg"
       app.mfe.route: "${MOUNT_ROUTE}"
       app.mfe.entrypointPath: "/assets/remoteEntry.js"
       app.mfe.exposedModule: "App"
 
-  # The Viewer in the viewer bar, from the same image: shown for a selected note.
+  # The Viewer in the viewer bar, from the same image: for a selected node of any classification. The
+  # indicator marks the nodes that have notes (a relation isAbout leads to them).
   boilerplate-viewer:
     image: ${IMAGE_BASE_PATH}/boilerplate-client:${BOILERPLATE_CLIENT_TAG}
     restart: unless-stopped
@@ -108,8 +109,9 @@ services:
       app.client: "app-boilerplate"
       app.mfe.entrypointPath: "/assets/remoteEntry.js"
       app.mfe.exposedModule: "Viewer"
-      app.mfe.viewer.title: "Note"
-      app.mfe.viewer.classifications: "https://example.org/gaeco/boilerplate#Note"
+      app.mfe.viewer.title: "Notes"
+      app.mfe.viewer.classifications: "*"
+      app.mfe.viewer.indicator: "incoming:https://example.org/gaeco/boilerplate#isAbout"
 
 networks:
   internal:

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Copy this file to Server/nuget.config for a local `dotnet restore`/`dotnet build` (the committed
+  Server/nuget.config is the internal one and not part of the GitHub copy). The Gaeco.* packages
+  come from GitHub Packages, which needs a GitHub token with read:packages even for public
+  packages. Keep credentials out of this file; set them for the source "github", e.g. as
+    NuGetPackageSourceCredentials_github=Username=YOUR_GITHUB_USER;Password=YOUR_TOKEN
+  The Docker build does not read this file: it restores with the build secret _docker/nuget.config.
+-->
+<configuration>
+  <packageSources>
+    <clear />
+    <add key="nuget.org" value="https://api.nuget.org/v3/index.json" protocolVersion="3" />
+    <add key="github" value="https://nuget.pkg.github.com/gaeco-ekkodale/index.json" />
+  </packageSources>
+  <!-- Required with central package management (NU1507): every package comes from exactly one feed. -->
+  <packageSourceMapping>
+    <packageSource key="nuget.org">
+      <package pattern="*" />
+    </packageSource>
+    <packageSource key="github">
+      <package pattern="Gaeco.*" />
+    </packageSource>
+  </packageSourceMapping>
+</configuration>

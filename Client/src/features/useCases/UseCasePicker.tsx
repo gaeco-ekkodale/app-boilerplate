@@ -8,38 +8,48 @@
 // via any medium, is strictly prohibited except as expressly permitted
 // under that license.
 
-import { MenuItem, TextField } from '@mui/material'
+import { Autocomplete, CircularProgress, TextField, Tooltip } from '@mui/material'
 import type { UseCases } from '../../api/useCases'
 
 type Props = { useCases: UseCases | undefined; value: string | undefined; onChange: (useCaseId: string) => void }
 
-/** The use cases assigned to the app, the reference pattern of the platform guide (05, "Assigned use cases"). */
+/**
+ * The use cases assigned to the app, the reference pattern of the platform guide (05, "Assigned use
+ * cases"). Looks like the selector of the core apps: on the left of the header, searchable.
+ */
 const UseCasePicker = ({ useCases, value, onChange }: Props) => {
-	const listed = useCases?.listed ?? false
-	const assigned = useCases?.useCases
+	if (!useCases?.listed)
+		return (
+			<span className='flex items-center gap-2 text-sm text-gray-500'>
+				<CircularProgress size={16} /> Reading the use cases …
+			</span>
+		)
+	const assigned = useCases.useCases
+	if (assigned.length === 0)
+		return (
+			<Tooltip title='An admin assigns a use case to this app in Platform Config.'>
+				<span className='text-sm text-gray-500'>No use case assigned</span>
+			</Tooltip>
+		)
 	return (
-		<TextField
-			select
-			size='small'
-			label='Use case'
-			className='min-w-64'
-			value={value ?? ''}
-			onChange={event => onChange(event.target.value)}
-			disabled={!assigned?.length}
-			helperText={
-				useCases && !listed
-					? 'Reading the use cases assigned to this app …'
-					: listed && assigned?.length === 0
-						? 'No use case is assigned to this app: an admin assigns one in Platform Config.'
-						: undefined
-			}
-		>
-			{assigned?.map(useCase => (
-				<MenuItem key={useCase.id} value={useCase.id}>
-					{useCase.name}
-				</MenuItem>
-			))}
-		</TextField>
+		<Autocomplete
+			className='w-[260px]'
+			value={assigned.find(useCase => useCase.id === value) ?? null}
+			options={assigned}
+			getOptionLabel={useCase => useCase.name}
+			isOptionEqualToValue={(option, chosen) => option.id === chosen.id}
+			disableClearable={!!value}
+			noOptionsText='No use case available'
+			onChange={(_event, useCase) => useCase && onChange(useCase.id)}
+			renderInput={params => (
+				<TextField
+					{...params}
+					size='small'
+					placeholder='Choose a use case'
+					sx={{ '& .MuiOutlinedInput-root': { height: 36, borderRadius: '8px', fontSize: 14, fontWeight: 600 } }}
+				/>
+			)}
+		/>
 	)
 }
 

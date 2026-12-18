@@ -23,6 +23,9 @@ public sealed class SampleRequest
 
     public DateTimeOffset RequestedAt { get; set; }
 
+    /// <summary>The node the samples are written on, chosen when they were asked for.</summary>
+    public required string NodeId { get; set; }
+
     /// <summary>The properties sent last, sorted and comma-separated; null until something was sent.</summary>
     public string? SentProperties { get; set; }
 

@@ -15,22 +15,38 @@ import { ApiError, useApi } from '../../api/client'
 export const NOTE = 'https://example.org/gaeco/boilerplate#Note'
 export const TITLE = 'https://example.org/gaeco/boilerplate#title'
 export const TEXT = 'https://example.org/gaeco/boilerplate#text'
-export const FOLLOWS = 'https://example.org/gaeco/boilerplate#follows'
+export const IS_ABOUT = 'https://example.org/gaeco/boilerplate#isAbout'
 
 /** A note; `version` is what an edit sends as `basedOn`. A value the user may not read is null. */
-export type Note = { nodeId: string; version: number; title: string | null; text: string | null }
-
-/** A relation of a note to another node, whoever wrote it. */
-export type NoteLink = { predicate: string; outgoing: boolean; nodeId: string; classification: string; title: string | null }
-
+export type Note = {
+	nodeId: string
+	version: number
+	title: string | null
+	text: string | null
+	author: string | null
+	/** ISO 8601. */
+	created: string | null
+}
+/** A reply, the app's own data; `mine` if the user wrote it and may edit or delete it. */
+export type Reply = { id: string; author: string | null; text: string; created: string; edited: string | null; mine: boolean }
+/** A node at the other end of a relation; `name` only if one is readable. */
+export type NodeRef = { nodeId: string; classification: string; name: string | null }
+/** The note, the node it is about, the replies, the oldest first. */
+export type Thread = { note: Note; about: NodeRef | null; replies: Reply[] }
+export type ThreadSummary = { note: Note; about: NodeRef | null; replies: number; lastActivity: string }
+export type NodeNotes = { node: NodeRef; threads: Thread[] }
 /** The properties of a note the user may read and write in the use case. */
 export type NoteRights = { readable: string[]; writable: string[] }
 
+// Everything under NOTES_KEY is refetched once the server read the graph further (ConsumptionProgress).
 export const NOTES_KEY = 'notes'
 export const RIGHTS_KEY = 'rights'
 
 /** The last part of an IRI, for showing a classification or predicate without its namespace. */
 export const localName = (iri: string) => iri.slice(Math.max(iri.lastIndexOf('#'), iri.lastIndexOf('/')) + 1)
+
+/** A node as the UI names it: its name, else its classification. */
+export const nodeLabel = (node: NodeRef) => node.name || localName(node.classification)
 
 export const useNoteRights = (useCaseId: string | undefined) => {
 	const { call, ready } = useApi()
@@ -41,22 +57,23 @@ export const useNoteRights = (useCaseId: string | undefined) => {
 	})
 }
 
-export const useNotes = (useCaseId: string | undefined) => {
+/** Every thread of the use case, the last active first. */
+export const useThreads = (useCaseId: string | undefined) => {
 	const { call, ready } = useApi()
 	return useQuery({
-		queryKey: [NOTES_KEY, useCaseId],
-		queryFn: () => call<Note[]>(`/api/use-cases/${useCaseId}/notes`),
+		queryKey: [NOTES_KEY, useCaseId, 'threads'],
+		queryFn: () => call<ThreadSummary[]>(`/api/use-cases/${useCaseId}/notes`),
 		enabled: ready && !!useCaseId,
 	})
 }
 
-/** One note, or null if the use case has none with this id. */
-export const useNote = (useCaseId: string | undefined, nodeId: string | undefined) => {
+/** The thread of a note: the note from the graph, its replies from the app's database; null if the use case has no such note. */
+export const useThread = (useCaseId: string | undefined, nodeId: string | undefined) => {
 	const { call, ready } = useApi()
 	return useQuery({
-		queryKey: [NOTES_KEY, useCaseId, nodeId],
+		queryKey: [NOTES_KEY, useCaseId, 'thread', nodeId],
 		queryFn: () =>
-			call<Note>(`/api/use-cases/${useCaseId}/notes/${encodeURIComponent(nodeId!)}`).catch(error => {
+			call<Thread>(`/api/use-cases/${useCaseId}/notes/${encodeURIComponent(nodeId!)}`).catch(error => {
 				if (error instanceof ApiError && error.status === 404) return null
 				throw error
 			}),
@@ -64,12 +81,16 @@ export const useNote = (useCaseId: string | undefined, nodeId: string | undefine
 	})
 }
 
-/** The links of a note in the graph: written by this app, a user in another app or an importer. */
-export const useNoteLinks = (useCaseId: string | undefined, nodeId: string | undefined) => {
+/** The threads on a node of any classification, or null if the use case has no such node. */
+export const useNodeNotes = (useCaseId: string | undefined, nodeId: string | undefined) => {
 	const { call, ready } = useApi()
 	return useQuery({
-		queryKey: [NOTES_KEY, useCaseId, nodeId, 'links'],
-		queryFn: () => call<NoteLink[]>(`/api/use-cases/${useCaseId}/notes/${encodeURIComponent(nodeId!)}/links`),
+		queryKey: [NOTES_KEY, useCaseId, 'node', nodeId],
+		queryFn: () =>
+			call<NodeNotes>(`/api/use-cases/${useCaseId}/nodes/${encodeURIComponent(nodeId!)}/notes`).catch(error => {
+				if (error instanceof ApiError && error.status === 404) return null
+				throw error
+			}),
 		enabled: ready && !!useCaseId && !!nodeId,
 	})
 }

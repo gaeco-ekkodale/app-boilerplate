@@ -2,8 +2,10 @@
 
 ## The model
 
-The app's model is under `_docker/gaeco/`: the classification `Note` with the properties `title` and
-`text` (`boilerplate.guideline`) and the relation `follows` (`boilerplate.ttl`). How to adapt it and
+The app's model is under `_docker/gaeco/`: the classification `Note` with the properties `title`,
+`text`, `author` and `created` (`boilerplate.guideline`) and the relation `isAbout` (a note on a node
+of any class) (`boilerplate.ttl`). The notes live in the graph; the app's database holds what the
+readers project, the replies (`reply`, the app's own data) and the sample requests. How to adapt it and
 where its identifiers are used: [README, step 2](../../README.md#2-adapt-the-model).
 
 ## Database

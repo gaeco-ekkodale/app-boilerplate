@@ -6,7 +6,7 @@
  browser ──login──▶ PluginHost (shell) ──token exchange──▶ token of app-boilerplate
                        │  loads remoteEntry.js of each plugin container (Module Federation)
                        ├─ menu entry "Boilerplate" ──▶ boilerplate-client  exposes ./App
-                       └─ viewer bar tab "Note"     ──▶ boilerplate-viewer exposes ./Viewer
+                       └─ viewer bar tab "Notes"    ──▶ boilerplate-viewer exposes ./Viewer
                                                      both call boilerplate-server with that token
 ```
 

@@ -23,7 +23,8 @@ which one runs:
 - `IGraphFeed` (singleton): the assigned use cases, whether a use case is read to its end
   (`IsCaughtUp`), and `Changed`.
 - `IGraphReader` (scoped): use case names, the nodes of a classification, one node, the links of a node
-  in both directions (`GraphLink.Outgoing`), and an applied batch with its conflicts.
+  in both directions (`GraphLink.Outgoing`), the relations of one predicate, and an applied batch with
+  its conflicts.
 
 Keep one line in `Program.cs` and delete the other folder ([README](../../README.md#remove-what-you-dont-need)).
 
@@ -75,7 +76,8 @@ The router checks only the rights of the use case (all its groups together). The
   claim `groups`) and `OfUseCaseAsync` (all groups of the use case, for what the app writes on its own),
   both as `PropertyRights(Readable, Writable)` for a classification.
 - Reading: the user sees only notes whose classification a group may read, and only readable
-  properties (`NoteAccess.ToDto`); links only to nodes whose classification the user may read.
+  properties (`NoteAccess.ToDto`); a node at the other end of a relation only if the user may read
+  its classification (`ClassificationRights`). A note is written only on a node the user may read.
 - Writing: Write on the classification and on every property sent; other properties are left out and
   reported as `skipped`. `GET …/notes/rights` tells the client what to enable.
 - `Rights/RightsFeed.cs`: `CaughtUp`, and `RightsChanged` once the access topic is read to its end
@@ -90,8 +92,8 @@ CloudEvents headers, the key from `GraphKeys.ForInbox`.
 
 | Call | When | Example |
 |---|---|---|
-| `SendChangeAsync` | one change of a user, e.g. an edit with `BasedOn` (the version read); done once the node's `CausedBy` is the returned `ce_id` | `PUT …/notes/{id}` |
-| `SendChangeBatchAsync` | changes that belong together, all or nothing; withdraws nothing | |
+| `SendChangeAsync` | one change of a user, e.g. an edit with `BasedOn` (the version read); done once the node's `CausedBy` is the returned `ce_id` | `PUT …/notes/{id}`; `DELETE …/notes/{id}` archives with `Status` |
+| `SendChangeBatchAsync` | changes that belong together, all or nothing; withdraws only what it names | a note and its `isAbout` (`POST …/nodes/{id}/notes`) |
 | `SendSnapshotAsync` | the complete state of one source (`source`): what it leaves out is withdrawn, an empty snapshot removes the source | `SamplePublisher` |
 
 - **Only an assigned use case** (the route filter) and only with the rights (above). The router
@@ -99,25 +101,40 @@ CloudEvents headers, the key from `GraphKeys.ForInbox`.
 - **Only writable properties.** Leave the others out instead of sending them: a single property
   without Write rejects the whole node.
 - **Send again when allowed.** Data that waits for rights or an assignment is kept in the app
-  (`sample_request`) and sent when `IGraphFeed.Changed` or `RightsFeed.RightsChanged` says the
+  (`sample_request`, with the node the samples are written on, chosen when they are asked for) and
+  sent when `IGraphFeed.Changed` or `RightsFeed.RightsChanged` says the
   situation changed, not on a timer (`Notes/Writing/SamplePublisher.cs`). It sends again when the set
   of writable properties changes, and retries with backoff only after a failure.
-- **Withdraw your own statements** with `NodeDeleted` and `RelationDeleted` (`DELETE …/notes/{id}`,
-  `DELETE …/links/{objectId}`): the node stays while another source knows it. To end a node for
-  everyone, archive it instead (`"Status": "Archived"`;
-  [modules, 2, "Withdraw or archive"](https://github.com/gaeco-ekkodale/gaeco/blob/main/docs/developer/modules/02-writing-graph-data.md)).
+- **Withdraw or archive.** `NodeDeleted` and `RelationDeleted`, or an empty snapshot, withdraw only
+  what the app said: the node stays while another source knows it. Remove samples withdraws the
+  source `samples` that way. Deleting a note (`DELETE …/notes/{id}`) ends it for everyone, also one
+  created in the Instances: the app archives it (`"Status": "Archived"`) and deletes its replies
+  ([modules, 2, "Withdraw or archive"](https://github.com/gaeco-ekkodale/gaeco/blob/main/docs/developer/modules/02-writing-graph-data.md)).
+- **What the graph does not record, the app writes.** The graph keeps no author and no time of a
+  node; a note carries `author` (the token's `name`) and `created` as properties.
 - **Done means read back.** A batch is applied once `IGraphReader.BatchAsync` finds it, with its
   conflicts (`GET …/batches/{batchId}`); the router's rejections show in the plugin Event Router.
 
-## Links
+## Notes on any node
 
-Relations live in the graph, not in the app's tables:
+The notes and their relations live in the graph; the replies stay in the app:
 
-- Write your own as `RelationUpserted` (`POST …/notes/{id}/links`, the predicate `follows` of the
-  ontology). The router needs Read on both ends and Write on one.
-- Read all relations of a node in the use case, whoever wrote them (another app, the Instance Service),
-  outgoing and incoming: `IGraphReader.LinksAsync`, `GET …/notes/{id}/links`. The client selects the
-  other end, and its viewer shows it.
+- A note is written on a node of any classification: `isAbout` has the range `owl:Thing`, which the
+  router accepts for every class. The router needs Read on both ends and Write on one; the app also
+  checks that the user may read the node.
+- A thread is one note in the graph. Its replies are the app's own data in the table `reply`: other
+  apps see one node per thread and show the thread through the viewer. Whoever may read notes in the
+  use case reads the replies; whoever also has the role `editor` replies; only the author edits or
+  deletes a reply (`…/notes/{id}/replies`). A note is the same in every use case, so is its thread.
+- Read with `IGraphReader`: the threads of a node are its incoming `isAbout` (`GET …/nodes/{id}/notes`),
+  the overview takes all `isAbout` of the use case at once (`RelationsAsync`, `GET …/notes`), whoever
+  wrote them: the app, or a user in the Instances who created a note on a node.
+- A note created in another app starts without values. The viewer asks for title and text; the edit
+  (`PUT …/notes/{id}`) adds `author` and `created` when the note has no author.
+- A note deleted by another app leaves its replies in the table; no read shows them.
+- A node's name: the guideline does not mark which property names a classification, so
+  `Notes/NodeNames.cs` takes a readable property whose identifier ends in `name`, as the Instance
+  Service does.
 
 ## Progress
 

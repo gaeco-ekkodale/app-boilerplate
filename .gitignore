@@ -407,6 +407,8 @@ Server/out/
 
 # Build secret of the server image with the feed credentials (from _docker/nuget.config.example)
 _docker/nuget.config
+# Local restore config (from Server/nuget.config.example); the internal copy is tracked anyway
+Server/nuget.config
 
 # Output of the Nuke build (server publish, test results)
 /out/

@@ -7,11 +7,11 @@
 
   <!-- gaeco packages, versioned in their own repositories. -->
   <ItemGroup>
-    <PackageVersion Include="Gaeco.Access.Projection" Version="0.9.5-dev.3" />
-    <PackageVersion Include="Gaeco.Graph.Contracts" Version="0.9.5-dev.2" />
-    <PackageVersion Include="Gaeco.Graph.Projection" Version="0.9.5-dev.2" />
-    <PackageVersion Include="Gaeco.UseCase.Contracts" Version="0.9.5-dev.1" />
-    <PackageVersion Include="Gaeco.UseCase.Projection" Version="0.9.5-dev.1" />
+    <PackageVersion Include="Gaeco.Access.Projection" Version="[0.9.5]" />
+    <PackageVersion Include="Gaeco.Graph.Contracts" Version="[0.9.5]" />
+    <PackageVersion Include="Gaeco.Graph.Projection" Version="[0.9.5]" />
+    <PackageVersion Include="Gaeco.UseCase.Contracts" Version="[0.9.5]" />
+    <PackageVersion Include="Gaeco.UseCase.Projection" Version="[0.9.5]" />
   </ItemGroup>
 
   <ItemGroup>

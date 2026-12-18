@@ -17,6 +17,10 @@ The steps from a fresh copy to a running app are in the [README](../../README.md
 | `start.bat models` | only uploads the model |
 | `start.bat demo` | runs the app's demo seed `_docker/demo/seed.py` once; the boilerplate has none and says so |
 
+`start.bat demo` takes the stack's values from the `.env` of the gaeco repository and the helper
+`gaeco_demo` from its `demodata/lib`: set `GAECO_EXT_DIR` to the gaeco repository (default `../gaeco`,
+then `../gaeco-ext`).
+
 The channel picks the images of mode 1: `1` latest-dev, `2` latest-test, `3` latest, `4` the tags in
 `_docker/.env`. Channels 1–3 set every `*_TAG`, offer a pull and refuse `IMAGE_BASE_PATH=local`.
 Missing arguments are asked for; modes 1 and 2 offer a clean start, which deletes the app's data (its
@@ -46,13 +50,13 @@ dotnet test Gaeco.Boilerplate.sln
 _docker\pack.bat                                         # the ZIP, with gaeco/
 ```
 
-The package check of the PR pipeline applies the gaeco rules: one frontend per container, and every
+The package check of the CI build applies the gaeco rules: one frontend per container, and every
 file under `gaeco/` declared under `packageFiles`.
 
 ## Pipelines
 
-`_pipeline/` holds the four pipelines of every gaeco repo, each only parameters for shared pipeline
-templates; it is not part of the public repository:
+`_pipeline/` and `build/` hold the CI build of every gaeco repo; they are not part of the public repository.
+`_pipeline/` holds four pipelines, each only parameters for shared pipeline templates:
 
 | File | Runs | Does |
 |---|---|---|
@@ -63,5 +67,4 @@ templates; it is not part of the public repository:
 
 The jobs call the targets of `build/Build.cs`, a Nuke build on the shared package
 `Gaeco.Pipelines.Build`: `ServerCI`, `ClientCI`, `PublishImages`, `Deploy`. The prod deploy publishes
-the source tree to GitHub without the paths in `.githubignore`. The Azure DevOps repo keeps the name
-`PluginBoilerplate`; naming.yaml has the exception.
+the source tree to GitHub without the paths in `.githubignore`.

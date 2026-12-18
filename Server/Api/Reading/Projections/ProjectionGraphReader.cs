@@ -32,6 +32,13 @@ public sealed class ProjectionGraphReader(IGraphQueries graph, IUseCaseQueries u
             .Take(take)
             .ToListAsync(ct)).Select(ToNode)];
 
+    public async Task<IReadOnlyList<GraphNode>> NodesExceptAsync(Guid useCaseId, string classification, int take, CancellationToken ct) =>
+        [.. (await Active(useCaseId)
+            .Where(n => n.Classification != classification)
+            .OrderBy(n => n.UpdatedAt)
+            .Take(take)
+            .ToListAsync(ct)).Select(ToNode)];
+
     public async Task<GraphNode?> NodeAsync(Guid useCaseId, string nodeId, CancellationToken ct) =>
         await Active(useCaseId).FirstOrDefaultAsync(n => n.NodeId == nodeId, ct) is { } node ? ToNode(node) : null;
 
@@ -54,6 +61,20 @@ public sealed class ProjectionGraphReader(IGraphQueries graph, IUseCaseQueries u
             .. incoming.Select(l => new GraphLink(l.Predicate, false, ToNode(l.Node))),
         ];
     }
+
+    public async Task<IReadOnlyList<GraphNode>> SubjectsAsync(Guid useCaseId, string predicate, string objectId, int take, CancellationToken ct) =>
+        [.. (await (
+            from relation in graph.VisibleRelations
+            where relation.UseCaseId == useCaseId && relation.Predicate == predicate && relation.Object == objectId
+            join node in graph.Nodes on new { relation.UseCaseId, NodeId = relation.Subject } equals new { node.UseCaseId, node.NodeId }
+            select node).Take(take).ToListAsync(ct)).Select(ToNode)];
+
+    public async Task<IReadOnlyList<GraphRelation>> RelationsAsync(Guid useCaseId, string predicate, int take, CancellationToken ct) =>
+        [.. (await (
+            from relation in graph.VisibleRelations
+            where relation.UseCaseId == useCaseId && relation.Predicate == predicate
+            join node in graph.Nodes on new { relation.UseCaseId, NodeId = relation.Object } equals new { node.UseCaseId, node.NodeId }
+            select new { relation.Subject, Node = node }).Take(take).ToListAsync(ct)).Select(r => new GraphRelation(r.Subject, ToNode(r.Node)))];
 
     public async Task<AppliedBatch?> BatchAsync(Guid useCaseId, string batchId, CancellationToken ct) =>
         await graph.Batches.FirstOrDefaultAsync(b => b.UseCaseId == useCaseId && b.BatchId == batchId, ct) is { } batch

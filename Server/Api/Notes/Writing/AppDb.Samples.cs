@@ -18,7 +18,7 @@ public sealed partial class AppDb
 {
     public DbSet<SampleRequest> SampleRequests => Set<SampleRequest>();
 
-    partial void OnModelCreatingNotes(ModelBuilder modelBuilder) =>
+    partial void OnModelCreatingSamples(ModelBuilder modelBuilder) =>
         modelBuilder.Entity<SampleRequest>(e =>
         {
             e.ToTable("sample_request");
@@ -26,6 +26,7 @@ public sealed partial class AppDb
             e.Property(x => x.UseCaseId).HasColumnName("use_case_id");
             e.Property(x => x.RequestedBy).HasColumnName("requested_by");
             e.Property(x => x.RequestedAt).HasColumnName("requested_at");
+            e.Property(x => x.NodeId).HasColumnName("node_id");
             e.Property(x => x.SentProperties).HasColumnName("sent_properties");
             e.Property(x => x.SentAt).HasColumnName("sent_at");
             e.Property(x => x.BatchId).HasColumnName("batch_id");
